@@ -1,0 +1,17 @@
+# the built binary
+/cubelog-concrete-cube-test-register
+/cubelog-concrete-cube-test-register.exe
+
+# the cube register: the site's test records, never commit them
+*-data.json
+*-data.json.tmp-*
+
+# scratch and test output
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

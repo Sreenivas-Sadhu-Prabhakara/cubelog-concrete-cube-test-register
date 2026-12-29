@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>CubeLog: Concrete Cube Test Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CubeLog <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction QA · India and the Philippines</p>
+    <h1>Concrete cube test register</h1>
+    <p class="lede">Register each cube set when it is cast, see the 7- and 28-day tests it is owed, record the crushing loads, and get the strengths, the running mean and standard deviation, and the acceptance test worked out. Then print a stamped report for the batch.</p>
+    <div class="who">
+      <span class="pill">Site QA engineers, small labs, RMC plants, PMCs</span>
+      <span class="pill reg">IS 456:2000 cl. 15–16 · IS 516 (Part 1/Sec 1):2021 · ACI 318 / NSCP 2015 · ASTM C39</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="banner" id="chain-banner" role="alert" hidden></p>
+  <p class="banner warnb" id="rules-banner" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="due" aria-pressed="true">Tests due</button>
+    <button type="button" data-tab="set" aria-pressed="false">Register a set</button>
+    <button type="button" data-tab="result" aria-pressed="false">Record a result</button>
+    <button type="button" data-tab="batches" aria-pressed="false">Batches &amp; acceptance</button>
+    <button type="button" data-tab="trend" aria-pressed="false">Strength trend</button>
+    <button type="button" data-tab="report" aria-pressed="false">Batch report</button>
+    <button type="button" data-tab="correct" aria-pressed="false">Correct or void</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Acceptance figures</button>
+    <button type="button" data-tab="log" aria-pressed="false">Register log</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- tests due -->
+  <section class="card panel" id="panel-due">
+    <h2>Tests owed, missed ones first</h2>
+    <div class="counts" id="due-counts"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Tests owed">
+      <table class="breakdown stack" id="due-table">
+        <thead><tr><th>Status</th><th>Set</th><th>Batch · location</th><th>Age</th><th>Due</th><th>Window</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="due-empty" hidden></p>
+    <p class="note">A test stays on this list until its result is recorded or the set is voided. A test missed past its window cannot be made good by crushing the cube later: a late cube reads stronger than the concrete was at 28 days, so the tool will not count it. Today is <strong id="today"></strong>, read from this computer's clock each time the page loads.</p>
+  </section>
+
+  <!-- register a set -->
+  <section class="card panel" id="panel-set" hidden>
+    <h2>Register a cube set when it is cast</h2>
+    <form id="set-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="set-standard">Acceptance code</label>
+          <select id="set-standard" name="standard">
+            <option value="IS456">IS 456 (India): 150 or 100 mm cubes</option>
+            <option value="ACI318">ACI 318 / NSCP 2015 (Philippines): cylinders</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-id">Set ID <span class="hint">as written on the cubes</span></label>
+          <input type="text" id="set-id" name="id" placeholder="e.g. C-014" autocomplete="off" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="set-batch">Batch <span class="hint">one grade, one mix: the group judged together</span></label>
+          <input type="text" id="set-batch" name="batch" list="batch-list" placeholder="e.g. Tower A slab level 3" autocomplete="off" required>
+          <datalist id="batch-list"></datalist>
+          <p class="hint lookalike" id="batch-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="set-location">Pour location</label>
+          <input type="text" id="set-location" name="location" placeholder="e.g. grid C–D / 4–6, beams and slab" required>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="set-grade" id="set-grade-label">Grade</label>
+          <input type="text" id="set-grade" name="grade" placeholder="M25" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="set-size" id="set-size-label">Cube side</label>
+          <select id="set-size" name="size">
+            <option value="150">150 mm</option>
+            <option value="100">100 mm</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-cast">Casting date</label>
+          <input type="date" id="set-cast" name="cast" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="set-mix">Mix reference <span class="hint">optional: the mix design or RMC docket code</span></label>
+          <input type="text" id="set-mix" name="mix" placeholder="e.g. MD-25-03">
+        </div>
+        <div class="field">
+          <label for="set-note">Note <span class="hint">optional</span></label>
+          <input type="text" id="set-note" name="note" placeholder="e.g. slump 100 mm, truck 4">
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Register set</button></div>
+    </form>
+    <p class="note">Set IDs and batch names are matched ignoring case, spaces and punctuation, so "C-14" and "c 14" are the same set and the second is refused. A standard deviation is kept separately for each grade and mix reference, as IS 456 9.2.4.1 asks when the mix changes.</p>
+  </section>
+
+  <!-- record a result -->
+  <section class="card panel" id="panel-result" hidden>
+    <h2>Record crushing loads</h2>
+    <form id="result-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="res-set">Set</label>
+          <select id="res-set" name="set"></select>
+        </div>
+        <div class="field">
+          <label for="res-age">Test age</label>
+          <select id="res-age" name="age">
+            <option value="28">28 days (judged)</option>
+            <option value="7">7 days (a guide only)</option>
+          </select>
+        </div>
+      </div>
+      <p class="setinfo" id="res-info"></p>
+      <div class="row2">
+        <div class="field">
+          <label for="res-tested">Date crushed</label>
+          <input type="date" id="res-tested" name="tested" required>
+        </div>
+        <div class="field">
+          <label for="res-by">Tested by <span class="hint">lab or person</span></label>
+          <input type="text" id="res-by" name="by" placeholder="e.g. site lab, R. Kumar" required>
+        </div>
+      </div>
+      <fieldset class="loads">
+        <legend>Maximum load on each specimen, in kN <span class="hint">a blank box is a specimen not crushed</span></legend>
+        <div class="row4">
+          <div class="field"><label for="res-l1">Specimen 1</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="res-l1" placeholder="0.0"><span class="suf">kN</span></div></div>
+          <div class="field"><label for="res-l2">Specimen 2</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="res-l2" placeholder="0.0"><span class="suf">kN</span></div></div>
+          <div class="field"><label for="res-l3">Specimen 3</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="res-l3" placeholder="0.0"><span class="suf">kN</span></div></div>
+          <div class="field"><label for="res-l4">Specimen 4</label><div class="inp has-suf"><input type="text" inputmode="decimal" id="res-l4" placeholder="0.0"><span class="suf">kN</span></div></div>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="res-note">Note <span class="hint">optional: failure type, machine</span></label>
+        <input type="text" id="res-note" name="note">
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record result</button></div>
+    </form>
+    <div id="res-last"></div>
+    <p class="note">Loads are kilonewtons. If your machine reads in tonnes, multiply by 9.807 first (1 tonne-force = 9.807 kN): a load typed in tonnes gives a strength about ten times too low, and the tool warns when a 28-day result is under half the grade. Strength is load over the nominal area of the specimen size registered for the set.</p>
+  </section>
+
+  <!-- batches -->
+  <section class="card panel" id="panel-batches" hidden>
+    <h2>Batches and the acceptance test</h2>
+    <div id="batches"></div>
+    <p class="empty" id="batches-empty" hidden>No batches yet. A batch appears when its first set is registered.</p>
+  </section>
+
+  <!-- trend -->
+  <section class="card panel" id="panel-trend" hidden>
+    <h2>Running mean and standard deviation, by grade and mix</h2>
+    <p class="hint">Only valid 28-day results inside their age window are counted, in casting order. The standard deviation uses the n − 1 divisor and appears from the second result.</p>
+    <div id="trend"></div>
+    <p class="empty" id="trend-empty" hidden>No valid 28-day result yet.</p>
+  </section>
+
+  <!-- report -->
+  <section class="card panel" id="panel-report" hidden>
+    <h2 class="noprint">Stamped report for one batch</h2>
+    <div class="row2 noprint">
+      <div class="field">
+        <label for="rep-batch">Batch</label>
+        <select id="rep-batch"></select>
+      </div>
+      <div class="field btnfield">
+        <button class="btn primary" type="button" id="rep-print">Print or save as PDF</button>
+      </div>
+    </div>
+    <div id="report-sheet" class="sheet"></div>
+  </section>
+
+  <!-- correct or void -->
+  <section class="card panel" id="panel-correct" hidden>
+    <h2>Correct or void a set</h2>
+    <p class="hint">Nothing is ever edited in place. A correction is a new entry that supersedes the old one; both stay in the register and the report shows what was changed, when and why.</p>
+    <div class="field">
+      <label for="cor-set">Set</label>
+      <select id="cor-set"></select>
+    </div>
+    <div id="cor-body"></div>
+  </section>
+
+  <!-- rules -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Acceptance figures</h2>
+    <div class="field">
+      <label for="rules-standard">Code</label>
+      <select id="rules-standard">
+        <option value="IS456">IS 456:2000 Table 11 (cubes)</option>
+        <option value="ACI318">ACI 318 / NSCP 2015 (cylinders)</option>
+      </select>
+    </div>
+    <div id="rules-status"></div>
+    <form id="rules-form" novalidate></form>
+  </section>
+
+  <!-- log -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Register log</h2>
+    <div id="log-status"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Register entries">
+      <table class="breakdown stack" id="log-table">
+        <thead><tr><th>#</th><th>Recorded</th><th>Entry</th><th>Hash</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Each entry carries the SHA-256 of the entry before it and of its own content. The chain is re-walked every time this page loads; if a saved entry was changed, removed or reordered, the first broken entry is named here and on every report, and no new entry can be added until the backup is restored.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>CubeLog is part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <span>Arithmetic on the figures you enter. It does not certify concrete.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

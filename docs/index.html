@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>CubeLog: Concrete Cube Test Register · Open MSME</title>
+<meta name="description" content="A free offline register for concrete cube and cylinder tests: schedules the 7- and 28-day tests, works out strengths and the running mean and standard deviation, applies the IS 456 or ACI 318 / NSCP acceptance test with engineer-confirmed figures, and prints a stamped batch report.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CubeLog <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction QA · India and the Philippines</p>
+    <h1>Concrete cube test register</h1>
+    <p class="lede">Cube sets get forgotten at test age, strength trends are never worked out, and the IS 456 acceptance test is checked by hand or not at all. CubeLog keeps the register, tells you which cubes are due today, does the arithmetic exactly, and prints a stamped report for each batch.</p>
+    <div class="who">
+      <span class="pill">Site QA engineers, small labs, RMC plants, PMCs</span>
+      <span class="pill reg">IS 456:2000 cl. 15–16 · IS 516 (Part 1/Sec 1):2021 · ACI 318 / NSCP 2015 · ASTM C39</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Register each set</h3><p>Set ID, batch, pour location, grade, mix reference, casting date and specimen size. IDs and batch names are matched ignoring case, spaces and punctuation.</p></div>
+      <div class="feat"><h3>Tests owed</h3><p>Every set is owed a 7-day and a 28-day test. Missed tests go to the top of the list and stay there until a result is recorded.</p></div>
+      <div class="feat"><h3>Strength, exactly</h3><p>Loads in kN, strengths to 0.01 N/mm², each sample the mean of its specimens. Whole-number arithmetic, so a tie on a limit is a tie.</p></div>
+      <div class="feat"><h3>Running mean and SD</h3><p>Per grade and mix, over valid 28-day results in casting order, with the n − 1 divisor.</p></div>
+      <div class="feat"><h3>Acceptance test</h3><p>IS 456 Table 11 groups of four, or ACI 318 / NSCP runs of three, with figures an engineer confirms. Until then, every verdict says DRAFT.</p></div>
+      <div class="feat"><h3>Stamped report</h3><p>One printable page per batch with the verdict, the rule and figures used, every correction, the hash-chain check and a fingerprint.</p></div>
+    </div>
+
+    <h2>Worked example (made up)</h2>
+    <p>The numbers below are invented to show the arithmetic. Do not copy them. An M25 slab, four sets of three 150 mm cubes, each crushed at exactly 28 days. A 150 mm cube has an area of 22,500 mm², so strength in N/mm² is load in newtons ÷ 22,500.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Worked example">
+    <table class="breakdown">
+      <thead><tr><th>Set</th><th class="num">Loads (kN)</th><th class="num">Sum ÷ 67,500 mm²</th><th class="num">Result (N/mm²)</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">680, 700, 720</td><td class="num">2,100,000 ÷ 67,500</td><td class="num">31.11</td></tr>
+        <tr><td>B</td><td class="num">650, 660, 670</td><td class="num">1,980,000 ÷ 67,500</td><td class="num">29.33</td></tr>
+        <tr><td>C</td><td class="num">510, 520, 530</td><td class="num">1,560,000 ÷ 67,500</td><td class="num">23.11</td></tr>
+        <tr><td>D</td><td class="num">700, 720, 740</td><td class="num">2,160,000 ÷ 67,500</td><td class="num">32.00</td></tr>
+        <tr class="total"><td>Mean</td><td class="num"></td><td class="num">115.55 ÷ 4</td><td class="num">28.89</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Fewer than 30 results exist, so the assumed standard deviation for M25 (4.0 N/mm², Table 8) is used. 0.825 × 4.0 = 3.30, rounded to the nearest 0.5 gives 3.5. With the starting margin of grade + 3, the mean must reach the greater of 28.0 and 28.5, so 28.50. The mean 28.89 meets it, and every result is above 25 − 3 = 22. The tool says <strong>meets the figures in force</strong>, stamped <strong>DRAFT</strong> because nobody has confirmed the figures.</p>
+    <p>If the engineer checks the code and sets the margin to grade + 4 (the Amendment 1 text), the mean must reach 29.00 and the same batch <strong>does not meet</strong> the figures. Which margin is in force is exactly the thing this tool will not guess for you.</p>
+
+    <h2>The rules it implements</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Rules">
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>Starting value</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>IS 456:2000 16.1 (Amd 1): mean of four non-overlapping consecutive results</td><td>groups of 4</td><td>read in the BIS copy with Amd 1 and 2</td></tr>
+        <tr><td>IS 456 Table 11 mean, M15 / M20 and above</td><td>≥ fck + 0.825 × SD (to 0.5) or fck + 3</td><td>Amd 1 text says fck + 4 for M20+; Amd 3 reportedly fck + 3. Confirm.</td></tr>
+        <tr><td>IS 456 Table 11 individual result</td><td>≥ fck − 3</td><td>Amd 1 says fck − 4 for M20+; Amd 3 reportedly fck − 3. Confirm.</td></tr>
+        <tr><td>IS 456 Table 8 assumed SD; 9.2.4.1 thirty results</td><td>3.5 / 4.0 / 5.0; 30</td><td>2000 text</td></tr>
+        <tr><td>IS 456 15.4 sample = mean of three specimens, ±15 %</td><td>15 %</td><td>2000 text</td></tr>
+        <tr><td>IS 456 15.1: 28-day strength alone decides</td><td>7-day shown as a guide</td><td>2000 text</td></tr>
+        <tr><td>ACI 318 26.12.3.1 / NSCP 2015 426.12.3.1</td><td>runs of 3 ≥ f'c; each ≥ f'c − 3.5 (≤ 35 MPa) or ≥ 0.90 f'c</td><td>secondary sources only. Confirm.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Every figure is a setting. Saving them with the engineer's name, the date and the copy of the code checked is a register entry, and lifts the DRAFT stamp.</p>
+
+    <h2>How to run it</h2>
+    <pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/cubelog-concrete-cube-test-register
+cd cubelog-concrete-cube-test-register
+go run . -addr 127.0.0.1:8080 -data ./cubelog-concrete-cube-test-register-data.json</code></pre>
+    <p>Open the address it prints. It needs Go 1.25 or later and nothing else. Your register is one JSON file, readable only by your own user account. Back it up like any other site record.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not know the volume poured, so it does not check sampling frequency (IS 456 15.2.2), and the small-pour rule is shown for reference only.</li>
+      <li>It uses the nominal specimen size, not measured dimensions, and does not handle cores, flexural beams or accelerated curing.</li>
+      <li>It does not certify concrete or make it compliant. It is arithmetic on the figures you enter.</li>
+      <li>Records are append-only and hash-chained, so a change to a saved entry is detected. That is not a guard against someone deleting the whole file: keep backups.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>CubeLog is part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <span>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/mixmate-concrete-mortar-calculator/">MixMate concrete calculator</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/dprsnap-daily-progress-report/">DPRsnap daily progress report</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
