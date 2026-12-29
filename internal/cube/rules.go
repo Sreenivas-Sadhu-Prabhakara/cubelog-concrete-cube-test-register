@@ -101,7 +101,9 @@ type Rules struct {
 // fck - 4. Amendment 3 (August 2007), not opened here, is reported to make
 // the M20-and-above row fck + 3 and fck - 3. The defaults follow the reported
 // Amendment 3 values; the engineer confirms or changes them.
-// Table 8 assumed SD: M10-M15 3.5, M20-M25 4.0, M30-M50 5.0 N/mm2.
+// Table 8 assumed SD: M10-M15 3.5, M20-M25 4.0, M30-M50 5.0 N/mm2, for good
+// site control; its note adds 1 N/mm2 where control falls short, which the
+// engineer sets (the UI and README say so).
 // 9.2.4.1(a): not less than 30 results for an established SD.
 // 15.4: sample = mean of three specimens, any specimen more than 15 % off
 // the mean makes the sample invalid.

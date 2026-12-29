@@ -75,6 +75,8 @@ type State struct {
 	Sets  map[string]*SetState
 	Order []string // set keys in registration order
 	Rules map[Standard]RulesState
+
+	strictDay Date // set by Append: the writer's own day, so a future date is refused as typed
 }
 
 // Replay rebuilds the state from the entries in the order they were
@@ -100,8 +102,19 @@ func (st *State) RulesFor(std Standard) RulesState {
 
 func localDay(t time.Time) Date { return Date(t.Local().Format(dateLayout)) }
 
+// latestDay is the calendar day at t in the zone furthest ahead (UTC+14).
+// Replay checks "not in the future" against it, so a register written in one
+// zone still opens on a machine set to another (a lab box left on UTC, a file
+// carried from Manila to Pune); Append checks against the writer's own day.
+func latestDay(t time.Time) Date {
+	return Date(t.In(time.FixedZone("UTC+14", 14*3600)).Format(dateLayout))
+}
+
 func (st *State) apply(e Entry) error {
-	day := localDay(e.Recorded)
+	day := latestDay(e.Recorded)
+	if st.strictDay != "" {
+		day = st.strictDay
+	}
 	switch e.Kind {
 	case KindRules:
 		if e.Rules == nil {
@@ -381,6 +394,7 @@ func (r *Register) Append(e Entry, now time.Time) (Entry, error) {
 	if n := len(r.Entries); n > 0 {
 		e.Prev = r.Entries[n-1].Hash
 	}
+	st.strictDay = localDay(e.Recorded)
 	if err := st.apply(e); err != nil {
 		return Entry{}, err
 	}

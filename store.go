@@ -52,11 +52,14 @@ func OpenStore(path string) (*Store, error) {
 	}
 	// A broken chain still opens, so the damage can be seen and the report
 	// says so; Append refuses to add to it. Entries that do not replay are a
-	// different matter: nothing derived from them could be trusted.
-	if cube.Verify(loaded.Entries) == nil {
-		if _, err := loaded.Replay(); err != nil {
-			return nil, fmt.Errorf("the data file %s holds an entry that does not replay: %w", absolute, err)
+	// different matter, broken chain or not: nothing derived from them could
+	// be trusted, and every screen would read as an empty register.
+	if _, err := loaded.Replay(); err != nil {
+		msg := fmt.Sprintf("the data file %s holds an entry that does not replay: %v", absolute, err)
+		if b := cube.Verify(loaded.Entries); b != nil {
+			msg += fmt.Sprintf("; its hash chain also breaks at entry %d, so the file was changed after it was written", b.Seq)
 		}
+		return nil, errors.New(msg + "; put your backup copy in its place")
 	}
 	s.register = loaded
 	return s, nil

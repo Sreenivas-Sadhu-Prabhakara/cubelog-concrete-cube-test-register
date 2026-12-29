@@ -40,7 +40,7 @@ All figures live in one file, `internal/cube/rules.go`, and are editable under *
 | IS 456 Table 11 column 2, M15 | mean >= max(fck + 0.825 x SD rounded to 0.5, fck + 3) | same copy | read |
 | IS 456 Table 11 column 2, M20 and above | mean >= max(fck + 0.825 x SD rounded to 0.5, **fck + 3**) | Amd 1 text in the same copy reads fck + 4. Amd 3 (Aug 2007) reportedly changes it to fck + 3: Open MSME law check of 22 Dec 2026 and https://www.scribd.com/document/394615048/IS-456-2000-A3-2007-pdf (search result, not opened) | **unconfirmed: engineer must confirm** |
 | IS 456 Table 11 column 3, individual result | M15 >= fck - 3; M20+ >= **fck - 3** | Amd 1 text: fck - 3 (M15), fck - 4 (M20+); Amd 3 reportedly fck - 3 for both | **unconfirmed** |
-| IS 456 Table 8 assumed SD | M10-M15 3.5, M20-M25 4.0, M30-M50 5.0 N/mm² | law.resource.org copy, 2000 text (read 29 Dec 2026) | read; amendments not checked |
+| IS 456 Table 8 assumed SD | M10-M15 3.5, M20-M25 4.0, M30-M50 5.0 N/mm², the values for good site control. The Table 8 note raises them by 1 N/mm² where control falls short (no weigh batching, no checks of aggregate moisture and so on); the starting values do not, so set them yourself | law.resource.org copy, 2000 text (read 29 Dec 2026) | read; amendments not checked |
 | IS 456 9.2.4.1(a) results for an established SD | 30 | same | read |
 | IS 456 15.4 sample result | mean of 3 specimens; invalid if any is more than 15 % from the mean | same | read |
 | IS 456 15.1 | the 28-day strength alone decides; 7-day results are a guide | same | read |

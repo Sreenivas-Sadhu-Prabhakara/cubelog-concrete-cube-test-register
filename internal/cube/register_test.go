@@ -236,3 +236,26 @@ func TestRulesValidateAndConfirm(t *testing.T) {
 		t.Error("starting values must be unconfirmed")
 	}
 }
+
+// A register written in one time zone must still open in another: replay
+// once read "cast today" against the replaying machine's own day and refused
+// the whole file. Writing still refuses a casting date after the writer's day.
+func TestRegisterReplaysInAnotherTimeZone(t *testing.T) {
+	saved := time.Local
+	defer func() { time.Local = saved }()
+	time.Local = time.FixedZone("IST", 19800)
+	r := New()
+	night := time.Date(2026, 12, 29, 0, 30, 0, 0, time.Local) // a night pour registered just after midnight
+	s := cubeSet("N1", "Night pour", 2500, "2026-12-29")
+	if _, err := r.Append(Entry{Kind: KindSet, Set: &s}, night); err != nil {
+		t.Fatal(err)
+	}
+	s = cubeSet("N2", "Night pour", 2500, "2026-12-30")
+	if _, err := r.Append(Entry{Kind: KindSet, Set: &s}, night); err == nil {
+		t.Error("a casting date after the writer's day was accepted")
+	}
+	time.Local = time.UTC // the same file opened on a machine left on UTC, where it is still 28 December
+	if _, err := r.Replay(); err != nil {
+		t.Errorf("the register no longer replays in another time zone: %v", err)
+	}
+}

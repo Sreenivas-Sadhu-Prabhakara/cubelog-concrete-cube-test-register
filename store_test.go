@@ -75,3 +75,32 @@ func TestBrokenChainOpensButRefusesWrites(t *testing.T) {
 		t.Errorf("appended to a broken chain: %v", err)
 	}
 }
+
+// A file whose chain is broken AND whose entries no longer replay used to open
+// with every list empty ("no sets are registered"). It is refused instead.
+func TestUnreplayableTamperedFileIsRefusedNotOpenedEmpty(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "reg.json")
+	s, _ := OpenStore(p)
+	set := cube.Set{ID: "A", Batch: "B", Location: "x", Standard: cube.IS456, Grade: 2500, Cast: cube.Today().AddDays(-1), Shape: "cube", Size: 150}
+	if _, err := s.Append(cube.Entry{Kind: cube.KindSet, Set: &set}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(p)
+	os.WriteFile(p, []byte(strings.Replace(string(raw), `"standard": "IS456"`, `"standard": "BS8500"`, 1)), 0o600)
+	_, err := OpenStore(p)
+	if err == nil || !strings.Contains(err.Error(), "does not replay") || !strings.Contains(err.Error(), "breaks at entry 1") {
+		t.Errorf("an unreplayable tampered file opened, or the message does not say why: %v", err)
+	}
+}
+
+// IS 456 Table 8 note: the assumed SDs are for good site control and rise by
+// 1 N/mm2 where it falls short. The figures screen must say so.
+func TestAssumedSDCarriesTheTable8Note(t *testing.T) {
+	raw, err := os.ReadFile("web/assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "increase them by 1 N/mm") {
+		t.Error("the acceptance figures screen does not carry the Table 8 site-control note")
+	}
+}
